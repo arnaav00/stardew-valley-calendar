@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stardew Valley Calendar</title>
+<link rel="icon" type="image/png" sizes="512x512" href="assets/stardew-book.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="calendar.css?v=load1">
+<script defer src="music.js"></script>
+<script type="module" src="calendar.js?v=villagers1"></script>
+</head>
+<body>
+<div id="landing" hidden>
+  <h1 aria-label="Stardew Valley Calendar"><span class="logo"></span><span class="plaque">CALENDAR</span></h1>
+  <button id="google" type="button" aria-label="Sign in with Google"></button>
+  <p id="signInError" role="alert"></p>
+</div>
+<img id="wallpaper" alt="" hidden>
+<main id="home" hidden>
+  <header>
+    <button id="music" type="button" aria-label="Mute music">
+      <svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M1 5h3V4h1V3h1V2h2v12H6v-1H5v-1H4v-1H1z"/>
+        <path fill="#ee9436" d="M2 6h2v4H2zm3 0h1V5h1v6H6v-1H5z"/>
+        <path class="waves" fill="currentColor" d="M9 5h1v1h1v4h-1v1H9V9h1V7H9zm3-2h1v1h1v2h1v4h-1v2h-1v1h-1v-2h1V5h-1z"/>
+        <path class="mute" stroke="#b23925" stroke-width="2" d="m10 5 5 6m0-6-5 6"/>
+      </svg>
+    </button>
+    <button id="library">Villagers</button>
+    <button id="logout">Log out</button>
+  </header>
+  <p role="alert" id="sync"></p>
+  <section id="paper" aria-label="Monthly calendar">
+    <div class="month"><button id="earlier" aria-label="Previous month"></button><h2 id="month" aria-live="polite"></h2><button id="later" aria-label="Next month"></button></div>
+    <div id="days"></div>
+  </section>
+</main>
+<dialog class="panel" id="avatars">
+  <button class="close" aria-label="Close">X</button><h2>My villagers</h2>
+  <div id="people"></div><button id="create" class="green">+ New villager</button>
+</dialog>
+<dialog id="maker">
+<div class="panel toolbar">
+  <button class="close" aria-label="Close">X</button>
+  <label>Name<input id="person" maxlength="36" required placeholder="Villager name"></label>
+  <button id="store" class="green">Save villager</button>
+  <button class="danger" id="erase">Delete</button>
+  <p role="alert"></p>
+</div>
+<div class="workspace">
+<section class="panel preview" aria-label="Villager preview">
+  <div class="stage">
+    <button id="left" aria-label="Rotate left"></button>
+    <canvas id="avatar" width="20" height="40" aria-label="Current villager"></canvas>
+    <button id="right" aria-label="Rotate right"></button>
+  </div>
+  <div class="actions">
+    <div class="tools">
+      <button id="random">Randomize</button>
+      <button id="reset" aria-label="Reset villager" title="Reset villager"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M2 2h2v2h2V3h6v2h2v2h1v5h-2v2h-2v1H5v-2H3v-2h3v2h5v-2h2V7h-2V5H6v1H5v1h3v2H2z"/></svg></button>
+    </div>
+    <button id="save"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M7 1h2v6h3v2h-2v2H9v1H7v-1H6V9H4V7h3zM1 10h2v3h10v-3h2v5H1z"/></svg>Download PNG</button>
+  </div>
+</section>
+<section class="panel editor" aria-label="Customize villager">
+  <nav aria-label="Categories"></nav>
+  <div class="heading"><h2 id="section"></h2><div class="pager"><button id="prev" aria-label="Previous page"></button><span id="page"></span><button id="next" aria-label="Next page"></button></div></div>
+  <div id="grid"></div>
+  <div id="gender"><button id="male">Male</button><button id="female">Female</button></div>
+  <div id="dyes">
+    <h2 id="colorTitle"></h2><div id="palette"></div>
+    <div id="custom" hidden></div>
+  </div>
+  <div id="obtain" hidden><h2>How to obtain</h2><strong></strong><p></p></div>
+</section>
+</div>
+</dialog>
+<dialog class="panel" id="agenda">
+  <button class="close" aria-label="Close">X</button><h2></h2>
+  <div id="entries"></div><button id="add" class="green">+ Add event</button>
+</dialog>
+<dialog class="panel" id="event">
+  <button class="close" aria-label="Close">X</button><h2></h2>
+  <form>
+    <label>Title<input name="title" maxlength="80" required></label>
+    <label>Notes<textarea name="notes" rows="3" placeholder="Optional"></textarea></label>
+    <label>Date<input type="date" name="date" min="2027-01-01" max="275759-12-31" required></label>
+    <label>Marker<select name="marker"><option value="birthday">Birthday</option><option value="flag">Flag</option><option value="star">Star</option></select></label>
+    <label id="pick">Villager<select name="avatar"></select></label>
+    <label class="repeat"><input type="checkbox" name="annual">Repeat yearly</label>
+    <p role="alert"></p><button class="green">Save event</button>
+    <button type="button" class="danger" id="deleteEvent">Delete event</button>
+  </form>
+</dialog>
+<dialog class="panel" id="confirm">
+  <button class="close" aria-label="Close">X</button><h2>Are you sure?</h2><p></p>
+  <p role="alert"></p><button id="yes" class="danger">Delete</button><button id="no">Cancel</button>
+</dialog>
+</body></html>

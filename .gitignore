@@ -1,0 +1,33 @@
+# Dependencies and generated files
+node_modules/
+public/generated/
+public/wallpapers/
+coverage/
+dist/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*firebase-adminsdk*.json
+serviceAccount*.json
+
+# Firebase cache and local logs
+.firebase/
+.runtimeconfig.json
+firebase-export-*/
+*.log
+
+# Downloaded reference project and old preview captures
+/stardew-dressup-main/
+/avatars-*.jpg
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
