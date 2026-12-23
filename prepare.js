@@ -1,4 +1,5 @@
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises'
+import sharp from 'sharp'
 
 await mkdir('public/wallpapers',{recursive:true})
 for(const period of ['midnight','dawn','day','sunset','night']){
@@ -14,6 +15,15 @@ for(const key of ['apiKey','authDomain','projectId','storageBucket','messagingSe
   config[key]=match[1]
 }
 await mkdir('public/generated',{recursive:true})
+const book=sharp('public/assets/stardew-book.png')
+const background='#87CEEB'
+for(const size of [180,192,512]){
+  await book.clone().resize(size,size).flatten({background})
+    .png().toFile('public/generated/book-'+size+'.png')
+}
+// Keep the book inside Android's circular safe area on shaped icons.
+await book.clone().resize(400,400).extend({top:56,bottom:56,left:56,right:56,background})
+  .flatten({background}).png().toFile('public/generated/book-maskable.png')
 await writeFile('public/generated/config.js','export default '+JSON.stringify(config))
 for(const name of ['app','auth','firestore']){
   const sdk=await readFile('node_modules/firebase/firebase-'+name+'.js','utf8')
