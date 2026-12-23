@@ -318,14 +318,30 @@ function editEvent(entry){
   if(entry)annual.checked=entry.annual
 }
 
+const scenery=$('scenery')
+let pinned=false
+try{pinned=localStorage.getItem('calendar.background')==='board'}catch{}
+scenery.onclick=()=>{
+  pinned=!pinned
+  try{localStorage.setItem('calendar.background',pinned?'board':'chickens')}catch{}
+  refreshWallpaper()
+}
 let wallpaperTimer
 const wallpaper=$('wallpaper')
 function refreshWallpaper(){
   clearTimeout(wallpaperTimer)
-  wallpaper.hidden=!uid
+  $('home').classList.toggle('pinned',pinned)
+  scenery.title=pinned?'Switch to chicken wallpapers':'Switch to wooden board'
+  scenery.setAttribute('aria-label',scenery.title)
+  wallpaper.hidden=!uid||pinned
   if(!uid)return
   const now=new Date()
   highlightToday(now)
+  if(pinned){
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+    wallpaperTimer=setTimeout(refreshWallpaper,midnight-now)
+    return
+  }
   const period=wallpaperAt(now.getHours())
   const file=period+'.jpg'
   if(wallpaper.dataset.file!==file||wallpaper.complete&&!wallpaper.naturalWidth){
