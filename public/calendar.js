@@ -218,6 +218,14 @@ function move(delta){
 $('earlier').onclick=()=>move(-1)
 $('later').onclick=()=>move(1)
 const forDate=date=>events.filter(entry=>occurs(entry,date))
+function highlightToday(now){
+  const days=$('days')
+  const key=dateKey(now.getFullYear(),now.getMonth(),now.getDate())
+  const current=days.querySelector('[aria-current="date"]')
+  if(current?.dataset.date===key)return
+  current?.removeAttribute('aria-current')
+  days.querySelector('[data-date="'+key+'"]')?.setAttribute('aria-current','date')
+}
 function drawMonth(){
   $('earlier').disabled=month===0&&year===2027
   $('later').disabled=month===11&&year===275759
@@ -238,11 +246,13 @@ function drawMonth(){
       drawAgenda()
       open('agenda')
     })
+    cell.dataset.date=date
     cell.title=entries.map(e=>e.title).join(', ')
     cell.setAttribute('aria-label',months[month]+' '+day+', '+year+' '+cell.title)
     drawMarkers(cell,entries)
     days.append(cell)
   }
+  highlightToday(new Date())
 }
 function drawAgenda(){
   heading('agenda',months[month]+' '+Number(activeDate.slice(-2))+', '+year)
@@ -315,6 +325,7 @@ function refreshWallpaper(){
   wallpaper.hidden=!uid
   if(!uid)return
   const now=new Date()
+  highlightToday(now)
   const period=wallpaperAt(now.getHours())
   const file=period+'.jpg'
   if(wallpaper.dataset.file!==file||wallpaper.complete&&!wallpaper.naturalWidth){

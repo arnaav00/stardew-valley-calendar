@@ -45,6 +45,7 @@ button:disabled{opacity:.45;cursor:default}
 #days button,#days span{background:none;box-shadow:none;border-radius:0;position:relative;height:clamp(62px,12svh,128px);justify-content:start;align-items:start;padding:1px 4px;color:inherit}
 #days button:hover{background:#ffda84}
 #days button:active{transform:none}
+#days button[aria-current="date"]::after{content:"";position:absolute;inset:0;border:clamp(2px,.4vw,4px) solid #ed791e;pointer-events:none}
 #days span{background:#e5cf963d}
 #days button{container-type:size;overflow:hidden;--corner-size:min(21cqw,19cqh);--inset:clamp(2px,4cqw,5px)}
 #days button>canvas{position:absolute;pointer-events:none}
@@ -54,6 +55,7 @@ button:disabled{opacity:.45;cursor:default}
 #days .under-date{width:min(30cqw,27cqh);top:calc(1.14em + 7%);left:6%}
 #days .corner{position:absolute;display:grid;gap:var(--inset);top:var(--inset);right:var(--inset);pointer-events:none}
 #days .corner>*{width:var(--corner-size);height:var(--corner-size);object-fit:contain}
+#days .corner>:only-child{width:1em;height:1em}
 dialog{margin:auto;width:min(440px,94vw);max-width:98vw;max-height:94dvh;color:#63331d;overscroll-behavior:contain;scrollbar-color:#b86830 #ffe5a6}
 dialog::backdrop{background:#10204480}
 dialog.panel{padding:24px}
