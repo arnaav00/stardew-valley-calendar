@@ -3,16 +3,20 @@ import {RGBtoHSB,HSBtoRGB,hexToColorArray,colorArrayToHex,getRandomClothesColor}
 
 const $=id=>document.getElementById(id)
 const defaults={gender:'female',direction:0,body:0,hair:16,hats:0,shirts:0,pants:0,
-  colors:{hair:0xd76536,body:0x682b0f,shirts:0xffffff,pants:0x4255ac}}
+  colors:{hats:0,hair:0xd76536,body:0x682b0f,shirts:0xffffff,pants:0x4255ac}}
 let state=structuredClone(defaults),key='body',page=0
 export function editAvatar(saved=defaults){
   state=structuredClone(saved)
+  state.colors.hats??=0
   key=saved===defaults?'body':'hair'
   showSelection()
 }
 export const avatarState=()=>structuredClone(state)
 const tabs={body:'Body',hair:'Hair',hats:'Hats',shirts:'Shirts',pants:'Pants'}
 const palette=[0x383041,0x75402e,0xab592e,0xd76536,0xf4ae56,0xffdf96,0xe9e7df,0xea728e,0x9b6bd5,0x448ad1,0x45aa80]
+// Display glasses first while preserving saved sprite indices.
+const hatOrder=catalog.hats.map((_,i)=>i)
+hatOrder.splice(1,0,hatOrder.pop())
 const size=18
 const count=()=>Math.ceil(catalog[key].length/size)
 const chosen=()=>info(key,state[key])
@@ -38,14 +42,15 @@ for(const [id,x,y,w,h] of [['left',52,50,20,12],['right',72,50,20,12],['prev',28
 }
 
 function showSelection(){
-  page=Math.floor(state[key]/size)
+  page=Math.floor((key==='hats'?hatOrder.indexOf(state.hats):state[key])/size)
   $('custom').hidden=true
   update()
 }
 function drawGrid(){
   $('grid').replaceChildren()
   const start=page*size
-  for(let i=start;i<Math.min(start+size,catalog[key].length);i++){
+  for(let pos=start;pos<Math.min(start+size,catalog[key].length);pos++){
+    const i=key==='hats'?hatOrder[pos]:pos
     const empty=key==='hats'&&i===0
     const b=button($('grid'),info(key,i).name,()=>{
       state[key]=i
@@ -69,17 +74,15 @@ function update(){
   const item=chosen()
   $('dyes').hidden=!item.dyeable
   if(item.dyeable){
-    $('colorTitle').textContent=({body:'Eye',hair:'Hair',shirts:'Shirt',pants:'Pants'})[key]+' color'
+    $('colorTitle').textContent=({body:'Eye',hats:'Frame',hair:'Hair',shirts:'Shirt',pants:'Pants'})[key]+' color'
     drawPalette()
   }
-  $('obtain').hidden=!item.description
-  $('obtain').querySelector('strong').textContent=item.name
-  $('obtain').querySelector('p').textContent=item.description||''
 }
 const hex=c=>'#'+c.toString(16).padStart(6,'0')
 function drawPalette(){
   $('palette').replaceChildren()
-  for(const color of palette){
+  const swatches=key==='hats'?[0,...palette.slice(1)]:palette
+  for(const color of swatches){
     const b=button($('palette'),hex(color),()=>{
       state.colors[key]=color
       $('custom').hidden=true
@@ -107,7 +110,7 @@ function drawPalette(){
       label.append(name,slider)
       $('custom').append(label)
     }
-  },!$('custom').hidden||!palette.includes(state.colors[key]),'+')
+  },!$('custom').hidden||!swatches.includes(state.colors[key]),'+')
   custom.className='rainbow'
   $('colorTitle').style.setProperty('--color',hex(state.colors[key]))
 }
