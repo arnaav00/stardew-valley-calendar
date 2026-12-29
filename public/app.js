@@ -1,24 +1,23 @@
+import {separateEyewear,oldEyewear} from './villagers.js'
 import {catalog, info, icon, thumbnail, render, canvas} from './avatar.js'
 import {RGBtoHSB,HSBtoRGB,hexToColorArray,colorArrayToHex,getRandomClothesColor} from './colors.js'
 
 const $=id=>document.getElementById(id)
-const defaults={gender:'female',direction:0,body:0,hair:16,hats:0,shirts:0,pants:0,
-  colors:{hats:0,hair:0xd76536,body:0x682b0f,shirts:0xffffff,pants:0x4255ac}}
+const defaults={gender:'female',direction:0,body:0,hair:16,hats:0,eyewear:0,shirts:0,pants:0,
+  colors:{eyewear:0,hair:0xd76536,body:0x682b0f,shirts:0xffffff,pants:0x4255ac}}
 let state=structuredClone(defaults),key='body',page=0
 export function editAvatar(saved=defaults){
-  state=structuredClone(saved)
-  state.colors.hats??=0
+  state=structuredClone(separateEyewear(saved))
   key=saved===defaults?'body':'hair'
   showSelection()
 }
 export const avatarState=()=>structuredClone(state)
-const tabs={body:'Body',hair:'Hair',hats:'Hats',shirts:'Shirts',pants:'Pants'}
+const tabs={body:'Body',hair:'Hair',hats:'Hats',eyewear:'Eyewear',shirts:'Shirts',pants:'Pants'}
 const palette=[0x383041,0x75402e,0xab592e,0xd76536,0xf4ae56,0xffdf96,0xe9e7df,0xea728e,0x9b6bd5,0x448ad1,0x45aa80]
-// Display glasses first while preserving saved sprite indices.
-const hatOrder=catalog.hats.map((_,i)=>i)
-hatOrder.splice(1,0,hatOrder.pop())
+const hatOrder=catalog.hats.map((_,i)=>i).filter(i=>!oldEyewear.has(i))
+const length=()=>key==='hats'?hatOrder.length:catalog[key].length
 const size=18
-const count=()=>Math.ceil(catalog[key].length/size)
+const count=()=>Math.ceil(length()/size)
 const chosen=()=>info(key,state[key])
 const preview=()=>render($('avatar'),state)
 function button(parent,label,action,selected,content){
@@ -32,7 +31,7 @@ function button(parent,label,action,selected,content){
   return b
 }
 for(const [i,k] of Object.keys(tabs).entries()){
-  const b=button(document.querySelector('nav'),tabs[k],()=>{key=k;showSelection()},k===key,icon([80,20,0,40,60][i],30,20,20))
+  const b=button(document.querySelector('nav'),tabs[k],()=>{key=k;showSelection()},k===key,k==='eyewear'?thumbnail(k,1,defaults):icon([80,20,0,null,40,60][i],30,20,20))
   b.id='tab-'+k
   b.append(tabs[k])
 }
@@ -49,9 +48,9 @@ function showSelection(){
 function drawGrid(){
   $('grid').replaceChildren()
   const start=page*size
-  for(let pos=start;pos<Math.min(start+size,catalog[key].length);pos++){
+  for(let pos=start;pos<Math.min(start+size,length());pos++){
     const i=key==='hats'?hatOrder[pos]:pos
-    const empty=key==='hats'&&i===0
+    const empty=(key==='hats'||key==='eyewear')&&i===0
     const b=button($('grid'),info(key,i).name,()=>{
       state[key]=i
       if(['shirts','pants'].includes(key))state.colors[key]=colorArrayToHex(catalog[key][i].color)
@@ -74,14 +73,14 @@ function update(){
   const item=chosen()
   $('dyes').hidden=!item.dyeable
   if(item.dyeable){
-    $('colorTitle').textContent=({body:'Eye',hats:'Frame',hair:'Hair',shirts:'Shirt',pants:'Pants'})[key]+' color'
+    $('colorTitle').textContent=({body:'Eye',eyewear:'Frame',hair:'Hair',shirts:'Shirt',pants:'Pants'})[key]+' color'
     drawPalette()
   }
 }
 const hex=c=>'#'+c.toString(16).padStart(6,'0')
 function drawPalette(){
   $('palette').replaceChildren()
-  const swatches=key==='hats'?[0,...palette.slice(1)]:palette
+  const swatches=key==='eyewear'?[0,...palette.slice(1)]:palette
   for(const color of swatches){
     const b=button($('palette'),hex(color),()=>{
       state.colors[key]=color
@@ -138,9 +137,15 @@ for(const gender of ['male','female'])$(gender).onclick=()=>{state.gender=gender
 $('reset').onclick=()=>editAvatar()
 $('random').onclick=()=>{
   for(const k in catalog){
+    if(k==='hats'||k==='eyewear'){
+      const options=k==='hats'?hatOrder:catalog.eyewear
+      const i=Math.random()<.5?0:Math.floor(Math.random()*options.length)
+      state[k]=k==='hats'?hatOrder[i]:i
+      continue
+    }
     const limit=k==='body'&&Math.random()<.75?6:catalog[k].length
-    state[k]=k==='hats'&&Math.random()<.5?0:Math.floor(Math.random()*limit)
-    if(k!=='hats')state.colors[k]=colorArrayToHex(HSBtoRGB(...getRandomClothesColor(k==='body')))
+    state[k]=Math.floor(Math.random()*limit)
+    state.colors[k]=colorArrayToHex(HSBtoRGB(...getRandomClothesColor(k==='body')))
   }
   showSelection()
 }

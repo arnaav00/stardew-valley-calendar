@@ -96,3 +96,11 @@ h2{font-size:23px}
 }
 @media(max-width:380px){#random canvas,#save svg{display:none}#random,#save{font-size:16px}nav button{font-size:16px}}
 
+
+.editor{container-type:inline-size;min-width:0}
+nav button{min-width:0;font-size:clamp(15px,3.7cqw,20px)}
+@container (max-width:440px){
+  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav button{flex-direction:row;height:44px;font-size:clamp(14px,4.5cqw,18px)}
+  nav canvas{width:clamp(21px,7cqw,30px)}
+}

@@ -1,3 +1,4 @@
+import {separateEyewear} from './villagers.js'
 // Sprite coordinates, color mapping and layering adapted from lybell-art/stardew-dressup.
 import {colorArrayToHex,hexToColorArray,changeBrightness,multiplyColor,getPrismaticColor} from './colors.js'
 
@@ -16,14 +17,18 @@ await Promise.all(['farmer_base','farmer_base_bald','farmer_girl_base','farmer_g
 const hairIds=[...Array(56).keys(),...Object.keys(extras).map(Number).filter(id=>id>0)]
 const covered=[7,1,7,11,7,5,6,7,7,9,7,11,7,7,7,7,30,17,23,23,20,23,30,23,24,25,30,27,28,29,30,23,
   32,33,34,30,36,30,30,39,30,41,46,43,44,45,46,47,6,52,50,51,52,53,54,55]
-// Append new items so existing Firestore hat IDs stay stable.
-hats.push({name:'glasses',dyeable:true,ignoreHairstyleOffset:true})
-const eyewear=new Map([[85,'radioactive'],[90,'goggles'],[hats.length,'glasses']])
-export const catalog={body:skin,hair:hairIds,hats:[null,...hats],shirts,pants}
+const eyewear=[null,
+  {kind:'glasses',name:'Glasses',dyeable:true},
+  {kind:'sun',name:'Sunglasses'},
+  {kind:'goggles',name:'Goggles'},
+  {kind:'radioactive',name:'Radioactive Goggles'}
+]
+export const catalog={body:skin,hair:hairIds,hats:[null,...hats],eyewear,shirts,pants}
 export function info(key,i) {
   const item=catalog[key][i]
+  if(key==='eyewear')return item??{name:'No eyewear'}
   const id=key==='hats'?i-1:i
-  const name=item?.name==='glasses'?'Glasses':labels[item?.name??key+'.name.'+id] || ({body:'Skin tone',hair:'Hairstyle'}[key]+' '+(i+1))
+  const name=labels[item?.name??key+'.name.'+id] || ({body:'Skin tone',hair:'Hairstyle'}[key]+' '+(i+1))
   return {name:item?name:key==='hats'?'No hat':name,
     dyeable:item?.dyeable||key==='body'||key==='hair',prism:item?.prismatic}
 }
@@ -81,13 +86,16 @@ function dye(state,key){
 // Eye positions are fixed on the body sprite, independent of the hairstyle.
 function drawEyewear(ctx,kind,d,female,frame=0){
   const clear=kind==='glasses',green=kind==='radioactive'
-  if(clear&&d===2)return
-  const colors=clear?{f:'#'+frame.toString(16).padStart(6,'0')}:
+  const sun=kind==='sun'
+  if((clear||sun)&&d===2)return
+  const colors=clear?{f:'#'+frame.toString(16).padStart(6,'0')}:sun?{f:'#251921',l:'#493449',h:'#927c88'}:
     {f:green?'#381752':'#591f30',s:green?'#8646bd':'#ae4851',
      l:green?'#49eb82':'#4995f5',b:green?'#24896c':'#3053bc',h:'#defdff'}
-  const front=clear?['ffff..ffff','f..ffff..f','f..f..f..f','.ff....ff.']:
+  const front=clear?['..ff..ff..','.f..ff..f.','.f..ff..f.','..ff..ff..']:
+    sun?['ffffffffff','fhlffffhlf','fllf..fllf','.ff....ff.']:
     ['.ff....ff.','fhlsffshlf','fbbf..fbbf','.ff....ff.']
   const side=clear?['.....ffff','ffffff..f','.....f..f','......ff.']:
+    sun?['.....ffff','fffffhlff','.....fllf','......ff.']:
     ['.....fff.','sssssfhlf','ffffffbbf','.....fff.']
   const back=['.ssssssss.','.ffffffff.']
   const rows=d===0?front:d===2?back:side
@@ -108,10 +116,12 @@ export function thumbnail(key,i,state){
   const c=canvas(20,20),ctx=c.getContext('2d')
   const color=dye({...state,[key]:i},key)
   if(key==='hair')hair(ctx,hairIds[i],0,2,1,state.colors.hair)
-  if(key==='hats'&&eyewear.has(i)){
-    ctx.translate(0,-20)
+  if(key==='eyewear'&&i){
+    // Center all four rows and leave room on each side of the widest pair.
+    c.width=c.height=24
+    ctx.translate(-8,-20)
     ctx.scale(2,2)
-    drawEyewear(ctx,eyewear.get(i),0,0,state.colors.hats)
+    drawEyewear(ctx,eyewear[i].kind,0,0,state.colors.eyewear)
   }else if(key==='hats'&&i)blit(ctx,'hats',(i-1)%12*20,Math.floor((i-1)/12)*80,20,20,0,1,color)
   if(key==='shirts'){
     ctx.imageSmoothingEnabled=false
@@ -132,7 +142,8 @@ export function thumbnail(key,i,state){
 }
 
 // Direction order is front, right, back, left. Hats and tops store left before back.
-export function render(c,s){
+export function render(c,saved){
+  const s=separateEyewear(saved)
   const ctx=c.getContext('2d')
   ctx.clearRect(0,0,c.width,c.height)
   const d=s.direction,back=d===2,flip=d===3,row=flip?1:d,fullRow=[0,1,3,2][d]
@@ -160,7 +171,7 @@ export function render(c,s){
   const mask=back&&hat?.isMask
   if(mask)drawHat(0,11)
   hair(ctx,id,d,2,4+Number(id<16)+female,s.colors.hair)
-  if(eyewear.has(s.hats))drawEyewear(ctx,eyewear.get(s.hats),d,female,s.colors.hats)
-  else if(hat)drawHat(mask?11:0,mask?9:20)
+  if(s.eyewear)drawEyewear(ctx,eyewear[s.eyewear].kind,d,female,s.colors.eyewear)
+  if(hat)drawHat(mask?11:0,mask?9:20)
   if(!back)body(96)
 }
