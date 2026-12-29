@@ -91,10 +91,10 @@ function drawEyewear(ctx,kind,d,female,frame=0){
   const colors=clear?{f:'#'+frame.toString(16).padStart(6,'0')}:sun?{f:'#251921',l:'#493449',h:'#927c88'}:
     {f:green?'#381752':'#591f30',s:green?'#8646bd':'#ae4851',
      l:green?'#49eb82':'#4995f5',b:green?'#24896c':'#3053bc',h:'#defdff'}
-  const front=clear?['..ff..ff..','.f..ff..f.','.f..ff..f.','..ff..ff..']:
+  const front=clear?['ffff..ffff','.f..ff..f.','.f......f.']:
     sun?['ffffffffff','fhlffffhlf','fllf..fllf','.ff....ff.']:
     ['.ff....ff.','fhlsffshlf','fbbf..fbbf','.ff....ff.']
-  const side=clear?['.....ffff','ffffff..f','.....f..f','......ff.']:
+  const side=clear?['.....ffff','ffffff..f','.....f..f']:
     sun?['.....ffff','fffffhlff','.....fllf','......ff.']:
     ['.....fff.','sssssfhlf','ffffffbbf','.....fff.']
   const back=['.ssssssss.','.ffffffff.']
